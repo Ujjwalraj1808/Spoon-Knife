@@ -1,0 +1,23 @@
+name: Is this a fork
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          EVENT: ${{ github.event_name }}
+          FORK: ${{ toJSON(github.event.repository.fork) }}
+          FALSE: ${{ github.event.repository.fork == false }}
+          NOT: ${{ !github.event.repository.fork }}
+        run: echo "event=$EVENT fork=$FORK equals-false=$FALSE not=$NOT" | tee -a "$GITHUB_STEP_SUMMARY"
+  guarded:
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "This job ran, so the guard does not hold in a fork"
